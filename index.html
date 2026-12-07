@@ -4,98 +4,932 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Meeting Voting</title>
+  <title>Islamabad Toastmasters Club · Meeting Voting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #f3f5f8; --card: #fff; --ink: #14202b; --mute: #5f6b7a; --line: #e2e7ee;
-      --brand: #004165; --accent: #772432; --soft: #e8f0f6; --win: #eaf6ef; --winc: #1b7a43;
-      --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.05)
+      /* Toastmasters International & Islamabad Toastmasters Club Brand Palette */
+      --tm-blue: #004165;
+      --tm-blue-deep: #002B45;
+      --tm-maroon: #772432;
+      --tm-maroon-deep: #581924;
+      --tm-gold: #D4AF37;
+      --tm-yellow: #F2DF74;
+
+      --bg: #F3F5F8;
+      --card: #FFFFFF;
+      --card-alt: #F8FAFC;
+      --ink: #0F1F2E;
+      --mute: #5A6878;
+      --line: #DCE3EC;
+
+      --brand: #004165;
+      --btn-bg: #004165;
+      --btn-hover: #002F4B;
+      --accent: #772432;
+      --soft: #EBF2F7;
+      --gold-soft: #FDF8E4;
+      --gold-line: #E8D284;
+
+      --win: #EDF7F0;
+      --win-border: #B7DFC5;
+      --winc: #166534;
+      --err: #B42318;
+      --err-bg: #FEF3F2;
+
+      --shadow: 0 1px 2px rgba(0, 43, 69, 0.05), 0 8px 24px rgba(0, 43, 69, 0.06);
+      --shadow-sm: 0 1px 3px rgba(0, 43, 69, 0.08);
+      --radius: 14px;
     }
-    @media(prefers-color-scheme:dark) {
+
+    @media (prefers-color-scheme: dark) {
       :root {
-        --bg:#0f141a; --card:#18202a; --ink:#eef2f7; --mute:#9aa6b5; --line:#27313d;
-        --brand:#5aa9d6; --accent:#e0899a; --soft:#1c2a37; --win:#152a1e; --winc:#5fd08c; --shadow:none
+        --bg: #08121C;
+        --card: #101E2C;
+        --card-alt: #152536;
+        --ink: #EEF3F8;
+        --mute: #94A4B6;
+        --line: #213447;
+
+        --brand: #63B3E0;
+        --btn-bg: #0B5682;
+        --btn-hover: #0E699E;
+        --accent: #C85A6D;
+        --soft: #172A3D;
+        --gold-soft: rgba(242, 223, 116, 0.1);
+        --gold-line: rgba(242, 223, 116, 0.35);
+
+        --win: rgba(22, 101, 52, 0.22);
+        --win-border: rgba(110, 231, 160, 0.35);
+        --winc: #6EE7A0;
+        --err: #F97066;
+        --err-bg: rgba(180, 35, 24, 0.18);
+
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
       }
     }
-    * { box-sizing: border-box }
-    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased }
-    .wrap { max-width:760px; margin:0 auto; padding:0 16px }
-    header.top { background:#004165; color:#fff; border-bottom:3px solid #772432; position:sticky; top:0; z-index:5 }
-    header.top .wrap { display:flex; align-items:center; justify-content:space-between; height:58px; gap:10px }
-    .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:700; letter-spacing:.2px; min-width:0 }
-    .brand span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-    .logo { width:32px; height:32px; border-radius:8px; background:#fff; color:#004165; display:grid; place-items:center; font-weight:800; flex:none }
-    #nav { display:flex; align-items:center; gap:8px; flex:none }
-    .pill { font-size:.8rem; background:rgba(255,255,255,.14); padding:4px 10px; border-radius:99px; max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-    .pill b { background:#fff; color:#004165; border-radius:99px; padding:1px 7px; margin-left:4px; font-size:.7rem; text-transform:uppercase }
-    #app { padding:22px 0 90px }
-    h1 { font-size:1.45rem; margin:0 0 4px; line-height:1.25 }
-    h2 { font-size:1.05rem; margin:0 0 12px }
-    .sub, .mute { color:var(--mute); font-size:.92rem }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin:14px 0; box-shadow:var(--shadow) }
-    .hero { border-left:4px solid var(--accent) }
-    .narrow { max-width:400px; margin:48px auto }
-    .center { text-align:center }
-    label.f { display:block; font-weight:600; font-size:.85rem; margin:10px 0 2px }
-    input[type=text], input[type=email], input[type=password], input[type=date], textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:inherit; margin:2px 0 6px }
-    textarea { resize:vertical }
-    .btn, button { background:var(--brand); color:#fff; border:1px solid transparent; border-radius:10px; padding:9px 16px; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; line-height:1.3 }
-    button:hover, .btn:hover { filter:brightness(1.1) }
-    .sec { background:transparent !important; color:var(--ink) !important; border-color:var(--line) }
-    header .sec { color:#fff !important; border-color:rgba(255,255,255,.4) }
-    .danger { background:#b42318 !important; color:#fff !important }
-    .sm { padding:6px 12px; font-size:.85rem }
-    .full { width:100%; padding:12px }
-    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline:3px solid #5aa9d6; outline-offset:2px }
-    .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:6px; overflow-x:auto }
-    .tabs button { background:none; color:var(--mute); border:0; border-bottom:3px solid transparent; border-radius:0; padding:10px 14px; white-space:nowrap }
-    .tabs button.on { color:var(--brand); border-color:var(--accent) }
-    .item { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; padding:14px 0; border-top:1px solid var(--line) }
-    .item:first-of-type { border-top:0 }
-    .acts { display:flex; gap:6px; flex-wrap:wrap }
-    .st { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; padding:2px 9px; border-radius:99px; background:var(--soft); color:var(--brand); margin-left:6px; vertical-align:middle }
-    .st.open { background:var(--win); color:var(--winc) }
-    .chips { display:flex; flex-wrap:wrap; gap:6px }
-    .chip { background:var(--soft); color:var(--brand); border:0; border-radius:99px; padding:5px 12px; font-size:.85rem; font-weight:600 }
-    .chip a { color:var(--accent); margin-left:6px; text-decoration:none; font-weight:700 }
-    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 14px }
-    @media(max-width:600px) { .grid2 { grid-template-columns:1fr } .pill { display:none } }
-    .cat { padding:16px 18px }
-    .cat h2 { display:flex; justify-content:space-between; align-items:center }
-    label.opt { display:flex; gap:12px; align-items:center; padding:12px 14px; border:1.5px solid var(--line); border-radius:10px; margin:8px 0; cursor:pointer; transition:.15s }
-    label.opt:hover { border-color:var(--brand) }
-    label.opt:has(input:checked) { border-color:var(--brand); background:var(--soft); font-weight:600 }
-    label.opt input { accent-color:var(--brand); width:18px; height:18px }
-    .sticky { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line); padding:12px 0; z-index:4 }
-    .sticky .wrap { display:flex; align-items:center; justify-content:space-between; gap:12px }
-    .row { padding:8px 10px; border-radius:10px; margin:4px 0 }
-    .row.w { background:var(--win) }
-    .row .l { display:flex; justify-content:space-between; gap:8px }
-    .tag { font-size:.7rem; font-weight:700; color:var(--winc); text-transform:uppercase; margin-left:8px }
-    .bar { height:7px; background:var(--line); border-radius:4px; margin-top:6px }
-    .bar i { display:block; height:100%; background:var(--brand); border-radius:4px }
-    .row.w .bar i { background:var(--winc) }
-    .err { color:#b42318; font-size:.9rem; min-height:1.2em }
-    .note { background:var(--soft); border-radius:10px; padding:10px 12px; font-size:.9rem; margin:10px 0 }
-    footer { text-align:center; color:var(--mute); font-size:.8rem; padding:0 0 24px }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      background-image:
+        radial-gradient(900px 380px at 50% -80px, rgba(0, 65, 101, 0.08), transparent 70%),
+        radial-gradient(600px 260px at 90% 10%, rgba(119, 36, 50, 0.04), transparent 70%);
+      color: var(--ink);
+      font: 15px/1.55 "Plus Jakarta Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ── Header ─────────────────────────────────────────────── */
+    header.top {
+      background: linear-gradient(135deg, var(--tm-blue-deep) 0%, var(--tm-blue) 62%, #004F7A 100%);
+      color: #fff;
+      border-bottom: 3px solid var(--tm-yellow);
+      box-shadow: 0 2px 14px rgba(0, 25, 45, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header.top::after {
+      content: "";
+      display: block;
+      height: 2px;
+      background: var(--tm-maroon);
+    }
+
+    header.top .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      text-decoration: none;
+      min-width: 0;
+    }
+
+    .brand-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--tm-blue-deep);
+      border: 2px solid var(--tm-yellow);
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--tm-yellow);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: none;
+    }
+
+    .mosque-mini {
+      opacity: 0.85;
+      display: flex;
+      align-items: center;
+    }
+
+    #nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 99px;
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #fff;
+    }
+
+    .pill b {
+      background: var(--tm-yellow);
+      color: var(--tm-blue-deep);
+      border-radius: 99px;
+      padding: 1px 7px;
+      margin-left: 6px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* ── Main & Typography ──────────────────────────────────── */
+    main.wrap {
+      flex: 1;
+    }
+
+    #app {
+      padding: 22px 0 96px;
+    }
+
+    h1 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      line-height: 1.2;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+
+    .sub, .mute {
+      color: var(--mute);
+      font-size: 0.9rem;
+    }
+
+    /* ── Cards & Club Hero ──────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin: 14px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      border-top: 4px solid var(--tm-maroon);
+    }
+
+    .hero-body {
+      padding: 22px 22px 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-mosque {
+      position: absolute;
+      right: 14px;
+      bottom: 44px;
+      width: 118px;
+      height: auto;
+      opacity: 0.06;
+      pointer-events: none;
+      color: var(--brand);
+    }
+
+    .ribbon {
+      display: inline-block;
+      background: var(--tm-maroon);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(119, 36, 50, 0.25);
+    }
+
+    .ribbon.gold {
+      background: var(--tm-blue);
+      border-bottom: 2px solid var(--tm-yellow);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      margin-top: 8px;
+      color: var(--mute);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pillars-bar {
+      background: linear-gradient(90deg, var(--tm-blue-deep), var(--tm-blue));
+      color: rgba(255, 255, 255, 0.92);
+      border-top: 2px solid var(--tm-yellow);
+      padding: 8px 18px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .pillars-bar span {
+      color: var(--tm-yellow);
+      margin: 0 8px;
+      opacity: 0.8;
+    }
+
+    .narrow {
+      max-width: 430px;
+      margin: 40px auto;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    /* ── Forms & Buttons ────────────────────────────────────── */
+    label.f {
+      display: block;
+      font-weight: 600;
+      font-size: 0.84rem;
+      margin: 12px 0 4px;
+      color: var(--ink);
+    }
+
+    input[type=text], input[type=email], input[type=password], input[type=date], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--card-alt);
+      color: var(--ink);
+      font: inherit;
+      margin: 2px 0 6px;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      background: var(--card);
+      box-shadow: 0 0 0 3px rgba(0, 65, 101, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .btn, button {
+      background: var(--btn-bg);
+      color: #fff;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.3;
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s, border-color 0.15s;
+    }
+
+    button:hover, .btn:hover {
+      background: var(--btn-hover);
+      box-shadow: var(--shadow-sm);
+    }
+
+    button:active, .btn:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-maroon {
+      background: var(--tm-maroon);
+    }
+
+    .btn-maroon:hover {
+      background: var(--tm-maroon-deep);
+    }
+
+    .sec {
+      background: transparent !important;
+      color: var(--ink) !important;
+      border-color: var(--line);
+    }
+
+    .sec:hover {
+      background: var(--soft) !important;
+      border-color: var(--brand);
+    }
+
+    header .sec {
+      color: #fff !important;
+      border-color: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    header .sec:hover {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border-color: var(--tm-yellow);
+    }
+
+    .danger {
+      background: transparent !important;
+      color: var(--err) !important;
+      border-color: rgba(180, 35, 24, 0.35) !important;
+    }
+
+    .danger:hover {
+      background: var(--err-bg) !important;
+      border-color: var(--err) !important;
+    }
+
+    .sm {
+      padding: 6px 12px;
+      font-size: 0.83rem;
+      border-radius: 8px;
+    }
+
+    .full {
+      width: 100%;
+      padding: 12px 16px;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 3px solid var(--tm-yellow);
+      outline-offset: 2px;
+    }
+
+    /* ── Tabs ───────────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tabs button {
+      background: transparent;
+      color: var(--mute);
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .tabs button:hover {
+      background: var(--soft);
+      color: var(--ink);
+      box-shadow: none;
+    }
+
+    .tabs button.on {
+      background: var(--tm-blue);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 43, 69, 0.25);
+    }
+
+    /* ── Lists, Status Badges, Chips ────────────────────────── */
+    .item {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .item:first-of-type {
+      border-top: 0;
+      padding-top: 4px;
+    }
+
+    .acts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .st {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--soft);
+      color: var(--brand);
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .st::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .st.open {
+      background: var(--win);
+      color: var(--winc);
+    }
+
+    .st.closed {
+      background: var(--soft);
+      color: var(--mute);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      background: var(--soft);
+      color: var(--brand);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .chip a {
+      color: var(--accent);
+      margin-left: 8px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .chip a:hover {
+      opacity: 0.75;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 14px;
+    }
+
+    @media (max-width: 600px) {
+      .grid2 { grid-template-columns: 1fr; }
+      .pill { display: none; }
+      .mosque-mini { display: none; }
+      h1 { font-size: 1.4rem; }
+      .hero-body { padding: 18px 16px 14px; }
+      .brand-title { font-size: 0.92rem; }
+      .brand-tag { font-size: 0.58rem; letter-spacing: 1.2px; }
+    }
+
+    /* ── Voting Category Cards ──────────────────────────────── */
+    .cat {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .cat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 18px;
+      background: var(--card-alt);
+      border-bottom: 1px solid var(--line);
+      border-left: 4px solid var(--tm-maroon);
+    }
+
+    .cat-head h2 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-body {
+      padding: 10px 18px 16px;
+    }
+
+    label.opt {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      font-weight: 500;
+      background: var(--card);
+    }
+
+    label.opt:hover {
+      border-color: var(--brand);
+      background: var(--soft);
+    }
+
+    label.opt:has(input:checked) {
+      border-color: var(--tm-blue);
+      background: var(--soft);
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 var(--tm-gold), 0 2px 8px rgba(0, 65, 101, 0.08);
+    }
+
+    label.opt input {
+      accent-color: var(--tm-maroon);
+      width: 18px;
+      height: 18px;
+      flex: none;
+      margin: 0;
+    }
+
+    /* ── Sticky Vote Bar ────────────────────────────────────── */
+    .sticky {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 2px solid var(--tm-gold);
+      padding: 12px 0;
+      z-index: 8;
+      box-shadow: 0 -4px 20px rgba(0, 43, 69, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .sticky {
+        background: rgba(16, 30, 44, 0.92);
+      }
+    }
+
+    .sticky .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .vote-count {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--mute);
+    }
+
+    /* ── Results Display ────────────────────────────────────── */
+    .row {
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin: 6px 0;
+      border: 1px solid transparent;
+    }
+
+    .row.w {
+      background: var(--win);
+      border-color: var(--win-border);
+      box-shadow: inset 3px 0 0 var(--tm-gold);
+    }
+
+    .row .l {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: var(--tm-maroon);
+      color: #fff;
+      border-bottom: 1.5px solid var(--tm-yellow);
+      padding: 2px 8px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .bar {
+      height: 8px;
+      background: var(--line);
+      border-radius: 99px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--brand);
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    .row.w .bar i {
+      background: linear-gradient(90deg, var(--winc), var(--tm-gold));
+    }
+
+    /* ── Admin Category Toggle Cards ────────────────────────── */
+    .cat-config {
+      padding: 14px;
+      margin: 6px 0;
+      transition: opacity 0.2s, border-color 0.2s;
+      border-left: 3px solid var(--tm-blue);
+    }
+
+    .cat-config.is-off {
+      opacity: 0.5;
+      border-left-color: var(--line);
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .toggle-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .toggle-pill.on {
+      background: #166534;
+      border-color: #166534;
+      color: #fff;
+    }
+
+    .toggle-pill.on:hover {
+      background: #14532D;
+    }
+
+    .toggle-pill.off {
+      background: transparent;
+      border-color: var(--line);
+      color: var(--mute);
+    }
+
+    /* ── QR Print Frame ─────────────────────────────────────── */
+    .qr-frame {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 22px;
+      background: #FFFFFF;
+      color: #002B45;
+      border: 2px solid var(--tm-blue);
+      border-top: 6px solid var(--tm-maroon);
+      border-radius: 14px;
+      margin: 12px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .qr-frame-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #004165;
+      margin-bottom: 4px;
+    }
+
+    .qr-frame-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #772432;
+      margin-bottom: 12px;
+    }
+
+    /* ── Feedback & Footer ──────────────────────────────────── */
+    .err {
+      color: var(--err);
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+
+    .note {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-line);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      margin: 12px 0;
+    }
+
+    footer.club-foot {
+      text-align: center;
+      color: var(--mute);
+      font-size: 0.78rem;
+      padding: 18px 16px 28px;
+      border-top: 1px solid var(--line);
+      background: var(--card-alt);
+    }
+
+    footer.club-foot strong {
+      color: var(--brand);
+    }
   </style>
 </head>
 
 <body>
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="#"><span class="logo">T</span><span id="bn"></span></a>
-      <div id="nav"></div>
+      <a class="brand" href="#">
+        <span class="brand-emblem" aria-hidden="true">
+          <!-- Toastmasters-inspired Globe Emblem -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9.5" stroke="#F2DF74" stroke-width="1.6"/>
+            <ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="#FFFFFF" stroke-width="1.1" opacity="0.85"/>
+            <line x1="2.8" y1="9" x2="21.2" y2="9" stroke="#FFFFFF" stroke-width="1" opacity="0.7"/>
+            <line x1="2.8" y1="15" x2="21.2" y2="15" stroke="#FFFFFF" stroke-width="1" opacity="0.7"/>
+            <rect x="1.5" y="10.2" width="21" height="3.6" rx="1" fill="#FFFFFF"/>
+            <rect x="2" y="10.7" width="20" height="2.6" rx="0.6" fill="#772432"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title" id="bn">Islamabad Toastmasters Club</span>
+          <span class="brand-tag">Where Leaders Are Made</span>
+        </span>
+      </a>
+      <div class="header-right">
+        <span class="mosque-mini" title="Islamabad Toastmasters Club" aria-hidden="true">
+          <!-- Minimalist Faisal Mosque Silhouette -->
+          <svg width="36" height="22" viewBox="0 0 64 38" fill="none">
+            <path d="M8 34L10 6L12 34M52 34L54 6L56 34M16 34L17 11L18.5 34M45.5 34L47 11L48 34" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 34L32 10L52 34H12Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M22 34L32 21L42 34" stroke="#F2DF74" stroke-width="1.5" stroke-linejoin="round"/>
+            <line x1="4" y1="34" x2="60" y2="34" stroke="#F2DF74" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div id="nav"></div>
+      </div>
     </div>
   </header>
+
   <main class="wrap"><div id="app"></div></main>
+
+  <footer class="club-foot">
+    <div><strong>Islamabad Toastmasters Club</strong> &middot; Where Leaders Are Made</div>
+    <div style="margin-top:4px;letter-spacing:1.6px;font-size:0.7rem;text-transform:uppercase;opacity:0.85">
+      Learn &middot; Grow &middot; Lead &middot; Serve
+    </div>
+  </footer>
+
   <script>
     // ====== SUPABASE DETAILS ======
     const SUPABASE_URL = "https://drwxtmlpnsqxpkzhdyly.supabase.co";
     const SUPABASE_KEY = "sb_publishable_jedKOEKXmaAZ5S_y21OdZg_BNaY8uqM";
-    const CLUB_NAME    = "Toastmasters Voting";
+    const CLUB_NAME    = "Islamabad Toastmasters Club";
     // ==============================
 
     // All voting categories shown to voters & admin
@@ -123,38 +957,82 @@
     const esc = s  => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     const fmt = d  => d ? new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
 
+    const MOSQUE_WATERMARK = `<svg class="hero-mosque" viewBox="0 0 64 38" fill="none" aria-hidden="true">
+      <path d="M8 34L10 6L12 34M52 34L54 6L56 34M16 34L17 11L18.5 34M45.5 34L47 11L48 34" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 34L32 10L52 34H12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M22 34L32 21L42 34" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <line x1="4" y1="34" x2="60" y2="34" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`;
+
+    const CAL_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+    const TROPHY_ICON = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-2V3a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1H5a2 2 0 0 0-2 2v2a4 4 0 0 0 3.5 3.96A5.01 5.01 0 0 0 11 15.9V19H8a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2h-3v-3.1a5.01 5.01 0 0 0 4.5-3.94A4 4 0 0 0 21 8V6a2 2 0 0 0-2-2zM5 8V6h2v4.83A2 2 0 0 1 5 8zm14 0a2 2 0 0 1-2 2.83V6h2v2z"/></svg>`;
+    const PILLARS_BAR = `<div class="pillars-bar">Learn<span>|</span>Grow<span>|</span>Lead<span>|</span>Serve</div>`;
+
     let dev = localStorage.getItem("dev");
     if (!dev) { dev = crypto.randomUUID(); localStorage.setItem("dev", dev); }
 
     const voterUrl = () => location.origin + location.pathname;
-    const guestNav = () => nav.innerHTML = `<button class="sec sm" onclick="location.hash='#admin';admin()">Login</button>`;
+    const guestNav = () => nav.innerHTML = `<button class="sec sm" onclick="location.hash='#admin';admin()">Organizer Login</button>`;
 
     /* ── Results ──────────────────────────────────────────── */
-    async function showResults(m, el) {
+    async function showResults(m, el, isInline=false) {
       const { data, error } = await sb.rpc("get_results", { m: m.id });
       if (error) { el.innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
-      let html = `<div class="card hero"><h1>${esc(m.title)}</h1><div class="sub">${fmt(m.meeting_date)} &middot; Final results</div></div>`;
+      let html = isInline ? "" : `
+        <div class="card hero">
+          ${MOSQUE_WATERMARK}
+          <div class="hero-body">
+            <span class="ribbon gold">Official Meeting Results</span>
+            <h1>${esc(m.title)}</h1>
+            <div class="hero-meta">
+              <span class="meta-item">${CAL_ICON} ${fmt(m.meeting_date)}</span>
+              <span>&middot;</span>
+              <span>Islamabad Toastmasters Club</span>
+            </div>
+          </div>
+          ${PILLARS_BAR}
+        </div>`;
+
+      let hasAny = false;
       for (const [key, label] of CATS) {
         const rows = (data||[]).filter(r => r.category===key).sort((a,b) => b.votes-a.votes);
         if (!rows.length) continue;
+        hasAny = true;
         const max = rows[0].votes, total = rows.reduce((s,r) => s+Number(r.votes), 0);
-        html += `<div class="card cat"><h2>${label}<span class="mute">${total} vote${total==1?"":"s"}</span></h2>`
+        html += `<div class="card cat">
+          <div class="cat-head">
+            <h2>${label}</h2>
+            <span class="mute" style="font-size:0.82rem;font-weight:600">${total} vote${total==1?"":"s"}</span>
+          </div>
+          <div class="cat-body">`
           + rows.map(r => {
               const w = max>0 && r.votes==max, pct = total ? Math.round(r.votes/total*100) : 0;
-              return `<div class="row ${w?"w":""}"><div class="l"><span>${esc(r.name)}${w?'<span class="tag">Winner</span>':""}</span><b>${r.votes} <span class="mute">(${pct}%)</span></b></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
-            }).join("") + `</div>`;
+              return `<div class="row ${w?"w":""}"><div class="l"><span>${esc(r.name)}${w?`<span class="tag">${TROPHY_ICON} Winner</span>`:""}</span><b>${r.votes} <span class="mute">(${pct}%)</span></b></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+            }).join("") + `</div></div>`;
       }
+      if (!hasAny) html += `<div class="card center"><p class="mute">No votes were recorded for this meeting.</p></div>`;
       el.innerHTML = html;
     }
 
     /* ── Voter ────────────────────────────────────────────── */
     async function voter() {
       guestNav();
-      app.innerHTML = `<p class="mute center">Loading...</p>`;
+      app.innerHTML = `<div class="card center"><p class="mute">Loading meeting ballot...</p></div>`;
       const { data: ms, error } = await sb.from("meetings").select("*").neq("status","draft").order("created_at",{ascending:false});
       if (error) { app.innerHTML = `<div class="card"><p class="err">${esc(error.message)}</p></div>`; return; }
       const m = (ms||[]).find(x => x.status==="open") || (ms||[])[0];
-      if (!m) { app.innerHTML = `<div class="card center"><h2>No active meeting</h2><p class="mute">Voting is not open right now. Please check back during the meeting.</p></div>`; return; }
+      if (!m) {
+        app.innerHTML = `<div class="card hero center">
+          ${MOSQUE_WATERMARK}
+          <div class="hero-body">
+            <span class="ribbon gold">Meeting Ballot</span>
+            <h1>No Active Meeting</h1>
+            <p class="sub">Voting is not open right now. Please check back once the Toastmaster opens the ballot.</p>
+          </div>
+          ${PILLARS_BAR}
+        </div>`;
+        return;
+      }
       if (m.status==="closed") { const d=document.createElement("div"); app.innerHTML=""; app.appendChild(d); return showResults(m,d); }
 
       const { data: cs } = await sb.from("candidates").select("*").eq("meeting_id",m.id).order("name");
@@ -164,31 +1042,81 @@
       const pendingCats = openCats.filter(([k]) => !localStorage.getItem("voted_"+m.id+"_"+k));
 
       if (openCats.length===0) {
-        app.innerHTML = `<div class="card center hero"><h1>Voting Paused</h1><p class="mute">Voting for <b>${esc(m.title)}</b> is open, but no category is currently active.<br>Please wait for the Toastmaster to announce the voting round.</p><button class="sm sec" onclick="voter()" style="margin-top:14px">Refresh</button></div>`;
+        app.innerHTML = `<div class="card hero center">
+          ${MOSQUE_WATERMARK}
+          <div class="hero-body">
+            <span class="ribbon">Voting Paused</span>
+            <h1>${esc(m.title)}</h1>
+            <p class="sub">Voting is open, but no category is currently active.<br>Please wait for the Toastmaster to announce the voting round.</p>
+            <button class="sm sec" onclick="voter()" style="margin-top:12px">Refresh Ballot</button>
+          </div>
+          ${PILLARS_BAR}
+        </div>`;
         return;
       }
       if (pendingCats.length===0) {
-        app.innerHTML = `<div class="card center hero"><h1>Vote Recorded!</h1><p class="mute">Your vote for <b>${esc(m.title)}</b> has been recorded.<br>Please wait for the next category or final results.</p><button class="sm sec" onclick="voter()" style="margin-top:14px">Refresh</button></div>`;
+        app.innerHTML = `<div class="card hero center">
+          ${MOSQUE_WATERMARK}
+          <div class="hero-body">
+            <span class="ribbon gold">Ballot Submitted</span>
+            <h1>Thank You for Voting!</h1>
+            <p class="sub">Your vote for <b>${esc(m.title)}</b> has been recorded.<br>Results will appear here as soon as voting closes.</p>
+            <button class="sm sec" onclick="voter()" style="margin-top:12px">Check for Next Round / Results</button>
+          </div>
+          ${PILLARS_BAR}
+        </div>`;
         return;
       }
 
-      let html = `<div class="card hero"><h1>${esc(m.title)}</h1><div class="sub">${fmt(m.meeting_date)} &middot; Choose one name per category. You may skip any category.</div></div>`;
-      for (const [key, label] of pendingCats)
-        html += `<div class="card cat"><h2>${label}</h2>` + (cs||[]).filter(c=>c.category===key).map(c=>`<label class="opt"><input type="radio" name="${key}" value="${c.id}">${esc(c.name)}</label>`).join("") + `</div>`;
-      html += `<div class="sticky"><div class="wrap"><span class="mute" id="cnt"></span><div><span id="msg" class="err"></span> <button id="submit">Submit vote</button></div></div></div>`;
+      let html = `<div class="card hero">
+        ${MOSQUE_WATERMARK}
+        <div class="hero-body">
+          <span class="ribbon">Live Meeting Ballot</span>
+          <h1>${esc(m.title)}</h1>
+          <div class="hero-meta">
+            <span class="meta-item">${CAL_ICON} ${fmt(m.meeting_date)}</span>
+            <span>&middot;</span>
+            <span>Select one nominee per category (optional to skip)</span>
+          </div>
+        </div>
+        ${PILLARS_BAR}
+      </div>`;
+
+      for (const [key, label] of pendingCats) {
+        html += `<div class="card cat">
+          <div class="cat-head">
+            <h2>${label}</h2>
+            <span class="mute" style="font-size:0.78rem">Choose 1</span>
+          </div>
+          <div class="cat-body">`
+          + (cs||[]).filter(c=>c.category===key).map(c=>`<label class="opt"><input type="radio" name="${key}" value="${c.id}"><span>${esc(c.name)}</span></label>`).join("")
+          + `</div></div>`;
+      }
+
+      html += `<div class="sticky"><div class="wrap"><span class="vote-count" id="cnt"></span><div style="display:flex;align-items:center;gap:10px"><span id="msg" class="err"></span><button id="submit" class="btn-maroon">Submit Vote</button></div></div></div>`;
       app.innerHTML = html;
 
-      const upd = () => $("cnt").textContent = `${pendingCats.filter(([k])=>document.querySelector(`input[name="${k}"]:checked`)).length} of ${pendingCats.length} selected`;
-      app.addEventListener("change", upd); upd();
+      const upd = () => {
+        const el = $("cnt");
+        if (el) el.textContent = `${pendingCats.filter(([k])=>document.querySelector(`input[name="${k}"]:checked`)).length} of ${pendingCats.length} selected`;
+      };
+      app.onchange = upd;
+      upd();
 
       $("submit").onclick = async () => {
+        const btn = $("submit");
         const rows = pendingCats.map(([key]) => {
           const s = document.querySelector(`input[name="${key}"]:checked`);
           return s ? { meeting_id:m.id, category:key, candidate_id:s.value, device_id:dev } : null;
         }).filter(Boolean);
         if (!rows.length) { $("msg").textContent="Select at least one option."; return; }
+        btn.disabled = true; btn.textContent = "Submitting...";
         const { error } = await sb.from("votes").insert(rows);
-        if (error && error.code!=="23505") { $("msg").textContent = error.message.includes("row-level") ? "Voting is closed." : error.message; return; }
+        if (error && error.code!=="23505") {
+          btn.disabled = false; btn.textContent = "Submit Vote";
+          $("msg").textContent = error.message.includes("row-level") ? "Voting is closed." : error.message;
+          return;
+        }
         rows.forEach(r => localStorage.setItem("voted_"+m.id+"_"+r.category,"1"));
         localStorage.setItem("voted_"+m.id,"1");
         voter();
@@ -202,7 +1130,7 @@
       const { data: prof, error } = await sb.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
       if (!prof || prof.role!=="admin") {
         nav.innerHTML = `<button class="sec sm" id="out2">Log out</button>`;
-        app.innerHTML = `<div class="card narrow center"><h1>Access denied</h1><p class="mute">${esc(session.user.email)} does not have admin access.</p>${error?`<p class="err">${esc(error.message)}</p>`:""}<button class="sec sm" onclick="location.hash='';voter()">Go to voting page</button></div>`;
+        app.innerHTML = `<div class="card narrow center"><h1>Access Denied</h1><p class="mute">${esc(session.user.email)} does not have admin access.</p>${error?`<p class="err">${esc(error.message)}</p>`:""}<button class="sec sm" onclick="location.hash='';voter()">Go to voting page</button></div>`;
         $("out2").onclick = async () => { await sb.auth.signOut(); admin(); };
         return;
       }
@@ -211,11 +1139,19 @@
 
     function loginView() {
       guestNav();
-      app.innerHTML = `<div class="card narrow"><h1>Admin sign in</h1><p class="sub">For organizers only. Voters do not need an account — they scan the QR code to vote.</p>
-<label class="f" for="em">Email</label><input id="em" type="email" autocomplete="username">
-<label class="f" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
-<p id="msg" class="err"></p><button id="go" class="full">Sign in</button>
-<p style="text-align:center;margin-top:14px"><a href="#" class="mute" style="font-size:0.88rem" onclick="location.hash='';voter();return false;">&#8592; Back to voting page</a></p></div>`;
+      app.innerHTML = `<div class="card hero narrow">
+        <div class="hero-body">
+          <span class="ribbon gold">Club Officers</span>
+          <h1>Organizer Sign In</h1>
+          <p class="sub" style="margin-bottom:14px">For club officers only. Members and guests scan the QR code to vote without an account.</p>
+          <label class="f" for="em">Email</label><input id="em" type="email" autocomplete="username" placeholder="officer@example.com">
+          <label class="f" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+          <p id="msg" class="err"></p>
+          <button id="go" class="full">Sign In</button>
+          <p style="text-align:center;margin:14px 0 0"><a href="#" class="mute" style="font-size:0.86rem;text-decoration:none" onclick="location.hash='';voter();return false;">&#8592; Back to voting page</a></p>
+        </div>
+        ${PILLARS_BAR}
+      </div>`;
       const go = async () => {
         const { error } = await sb.auth.signInWithPassword({ email:$("em").value.trim(), password:$("pw").value });
         if (error) $("msg").textContent = error.message; else admin();
@@ -231,7 +1167,7 @@
 
     async function panel(email) {
       email = email||curEmail; curEmail = email;
-      nav.innerHTML = `<span class="pill">${esc(email)}<b>Admin</b></span><button class="sec sm" onclick="location.hash='';voter()">Vote</button><button class="sec sm" id="out">Log out</button>`;
+      nav.innerHTML = `<span class="pill">${esc(email)}<b>Admin</b></span><button class="sec sm" onclick="location.hash='';voter()">Vote View</button><button class="sec sm" id="out">Log out</button>`;
       $("out").onclick = async () => { await sb.auth.signOut(); location.hash=""; voter(); };
 
       const [{ data: ro }, { data: ms }, { data: allCs }] = await Promise.all([
@@ -241,26 +1177,26 @@
       ]);
       curMs=ms||[]; curCs=allCs||[];
 
-      const tabs = [["meetings","Meetings"],["new","New meeting"],["people","Participants"],["qr","QR code"]];
+      const tabs = [["meetings","Meetings"],["new", editingMeetingId ? "Edit Meeting" : "New Meeting"],["people","Participants"],["qr","QR Code"]];
       let b = "";
 
       /* ── Meetings tab ── */
       if (tab==="meetings") {
-        b = `<div class="card"><h2>Meetings</h2>`
+        b = `<div class="card"><h2>Club Meetings</h2>`
           + (curMs.map(m => `<div>
           <div class="item">
-            <div><b>${esc(m.title)}</b><span class="st ${m.status}">${m.status}</span><div class="mute">${fmt(m.meeting_date)}</div></div>
+            <div><b style="font-size:1rem">${esc(m.title)}</b><span class="st ${m.status}">${m.status}</span><div class="mute" style="margin-top:2px">${fmt(m.meeting_date)}</div></div>
             <div class="acts">
               ${m.status!=="open"
-                ? `<button class="sm" onclick="setStatus('${m.id}','open')">Open voting</button>`
-                : `<button class="sm" onclick="setStatus('${m.id}','closed')">Close voting</button>`}
+                ? `<button class="sm" onclick="setStatus('${m.id}','open')">Open Voting</button>`
+                : `<button class="sm btn-maroon" onclick="setStatus('${m.id}','closed')">Close Voting</button>`}
               <button class="sec sm" onclick="editMeeting('${m.id}')">Edit</button>
               <button class="sec sm" onclick="viewRes('${m.id}')">Results</button>
               <button class="danger sm" onclick="delMeeting('${m.id}')">Delete</button>
             </div>
           </div>
           <div id="r_${m.id}"></div>
-        </div>`).join("") || `<p class="mute">No meetings yet. Create one in the "New meeting" tab.</p>`)
+        </div>`).join("") || `<p class="mute">No meetings yet. Create one in the "New Meeting" tab.</p>`)
           + `</div>`;
       }
 
@@ -270,46 +1206,42 @@
         const editM     = isEditing ? curMs.find(x=>x.id===editingMeetingId) : null;
         newCatDisabled  = {};
 
-        const enStyle  = "background:#1b7a43;border-color:#1b7a43;color:#fff;padding:3px 10px;font-size:0.75rem";
-        const disStyle = "background:transparent;border-color:var(--line);color:var(--mute);padding:3px 10px;font-size:0.75rem";
-
         const catCards = CATS.map(([k, l]) => {
           const catCs = isEditing ? curCs.filter(c=>c.meeting_id===editingMeetingId && c.category===k) : [];
           const isEnabled = isEditing
             ? (Array.isArray(editM && editM.active_categories) ? editM.active_categories.includes(k) : catCs.length>0)
             : true;
           newCatDisabled[k] = !isEnabled;
-          const opacity  = isEnabled ? "" : "opacity:0.45;";
-          const toggleBtn = `<button type="button" class="sm ${isEnabled?"":"sec"}" id="btn_toggle_${k}" onclick="toggleNewCat('${k}')" style="${isEnabled?enStyle:disStyle}">${isEnabled?"🟢 ENABLED":"⚪ DISABLED"}</button>`;
+          const toggleBtn = `<button type="button" class="sm toggle-pill ${isEnabled?"on":"off"}" id="btn_toggle_${k}" onclick="toggleNewCat('${k}')"><span class="dot"></span>${isEnabled?"Enabled":"Disabled"}</button>`;
 
           // Best of Big Three — fixed options, no text input
           if (k==="best_of_big_three") {
             const opts = BIG3.map(name =>
-              `<div style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:0.88rem;color:var(--mute)">${esc(name)}</div>`
+              `<div style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:0.85rem;color:var(--mute);background:var(--card-alt)">${esc(name)}</div>`
             ).join("");
-            return `<div class="card" id="card_${k}" style="padding:12px;margin:6px 0;transition:0.2s;grid-column:1/-1;${opacity}">`
+            return `<div class="card cat-config ${isEnabled?"":"is-off"}" id="card_${k}" style="grid-column:1/-1">`
               + `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">`
-              + `<label class="f" style="margin:0;font-size:0.88rem"><b>Best of Big Three</b></label>${toggleBtn}</div>`
+              + `<label class="f" style="margin:0;font-size:0.9rem"><b>Best of Big Three</b></label>${toggleBtn}</div>`
               + `<p class="mute" style="font-size:0.82rem;margin:0 0 8px">Voters will choose one of these three fixed options:</p>`
               + `<div class="grid2" style="gap:6px">${opts}</div></div>`;
           }
 
           // Regular category — textarea for nominee names
           const catText = catCs.map(c=>c.name).join("\n");
-          return `<div class="card" id="card_${k}" style="padding:12px;margin:6px 0;transition:0.2s;${opacity}">`
+          return `<div class="card cat-config ${isEnabled?"":"is-off"}" id="card_${k}">`
             + `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">`
-            + `<label class="f" for="c_${k}" style="margin:0;font-size:0.88rem"><b>${esc(l)}</b></label>${toggleBtn}</div>`
+            + `<label class="f" for="c_${k}" style="margin:0;font-size:0.9rem"><b>${esc(l)}</b></label>${toggleBtn}</div>`
             + `<textarea id="c_${k}" rows="3" placeholder="${isEnabled?"Type nominee names (one per line)":"Category disabled for this meeting"}" ${isEnabled?"":"disabled"}>${esc(catText)}</textarea></div>`;
         }).join("");
 
         b = `<div class="card">
-          <h2>${isEditing ? `Edit meeting &middot; <span class="mute">${esc(editM?editM.title:"")}</span>` : "New meeting"}</h2>
+          <h2>${isEditing ? `Edit Meeting &middot; <span class="mute">${esc(editM?editM.title:"")}</span>` : "Create New Meeting"}</h2>
           <div class="grid2">
-            <div><label class="f" for="t">Title</label><input id="t" type="text" placeholder="e.g. Meeting 12" value="${isEditing&&editM?esc(editM.title):""}"></div>
-            <div><label class="f" for="d">Date</label><input id="d" type="date" value="${isEditing&&editM&&editM.meeting_date?editM.meeting_date:""}"></div>
+            <div><label class="f" for="t">Meeting Title</label><input id="t" type="text" placeholder="e.g. Meeting #904" value="${isEditing&&editM?esc(editM.title):""}"></div>
+            <div><label class="f" for="d">Meeting Date</label><input id="d" type="date" value="${isEditing&&editM&&editM.meeting_date?editM.meeting_date:""}"></div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;flex-wrap:wrap;gap:8px">
-            <span style="font-weight:700;font-size:0.95rem">Voting Categories:</span>
+            <span style="font-weight:700;font-size:0.95rem">Voting Categories</span>
             <div class="acts">
               <button type="button" class="sm sec" onclick="toggleAllNewCats(true)">Enable All</button>
               <button type="button" class="sm sec" onclick="toggleAllNewCats(false)">Disable All</button>
@@ -318,20 +1250,25 @@
           <div class="grid2">${catCards}</div>
           <p id="msg" class="err"></p>
           <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
-            <button id="save">${isEditing?"Update meeting":"Save meeting"}</button>
+            <button id="save">${isEditing?"Update Meeting":"Save Meeting"}</button>
             ${isEditing?`<button type="button" class="sec" onclick="cancelEdit()">Cancel</button>`:""}
           </div>
         </div>`;
       }
 
       /* ── Participants tab ── */
-      if (tab==="people") b = `<div class="card"><h2>Participants (${(ro||[]).length})</h2><p class="sub">Your member list. Add or remove names whenever members change.</p>
-  <textarea id="pn" rows="3" placeholder="One name per line"></textarea><button id="addp">Add names</button></div>
+      if (tab==="people") b = `<div class="card"><h2>Participants (${(ro||[]).length})</h2><p class="sub">Club member roster. Add or remove names whenever members change.</p>
+  <textarea id="pn" rows="3" placeholder="One name per line"></textarea><button id="addp">Add Names</button></div>
   <div class="card"><div class="chips">${(ro||[]).map(p=>`<span class="chip">${esc(p.name)}<a href="#admin" onclick="delPart('${p.id}');return false" title="Remove">&times;</a></span>`).join("")||'<span class="mute">No participants yet.</span>'}</div></div>`;
 
       /* ── QR tab ── */
-      if (tab==="qr") b = `<div class="card center"><h2>Voting QR code</h2><p class="sub">Print it once. It always points to the current meeting.</p><div id="qr" style="display:inline-block;padding:12px;background:#fff;border-radius:12px;margin:8px 0"></div>
-  <p class="mute">${esc(voterUrl())}</p>${/^(localhost|127\.)/.test(location.hostname)?'<div class="note">This link only works on your computer. Deploy the site first, then download the QR code you will print.</div>':""}<button id="dl">Download QR code</button></div>`;
+      if (tab==="qr") b = `<div class="card center"><h2>Permanent Voting QR Code</h2><p class="sub">Print once for meeting tables. It always directs attendees to the active ballot.</p>
+  <div class="qr-frame">
+    <div class="qr-frame-title">Islamabad Toastmasters Club</div>
+    <div class="qr-frame-sub">Scan to Vote</div>
+    <div id="qr"></div>
+  </div>
+  <p class="mute" style="font-size:0.84rem">${esc(voterUrl())}</p>${/^(localhost|127\.)/.test(location.hostname)?'<div class="note">This link only works on your computer. Deploy the site first, then download the QR code you will print.</div>':""}<div><button id="dl">Download QR Code</button></div></div>`;
 
       app.innerHTML = `<div class="tabs">${tabs.map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="go('${k}')">${l}</button>`).join("")}</div>` + b;
 
@@ -344,8 +1281,8 @@
       };
 
       if ($("qr")) {
-        new QRCode($("qr"),{text:voterUrl(),width:220,height:220});
-        $("dl").onclick = () => { const c=document.querySelector("#qr canvas"); const a=document.createElement("a"); a.href=c.toDataURL("image/png"); a.download="voting-qr.png"; a.click(); };
+        new QRCode($("qr"),{text:voterUrl(),width:210,height:210,colorDark:"#002B45",colorLight:"#FFFFFF"});
+        $("dl").onclick = () => { const c=document.querySelector("#qr canvas"); const a=document.createElement("a"); a.href=c.toDataURL("image/png"); a.download="itc-voting-qr.png"; a.click(); };
       }
 
       if ($("save")) $("save").onclick = async () => {
@@ -399,7 +1336,7 @@
 
     window.delPart    = async id => { await sb.from("participants").delete().eq("id",id); panel(); };
     window.setStatus  = async (id,status) => { if (status==="open") await sb.from("meetings").update({status:"closed"}).eq("status","open"); await sb.from("meetings").update({status}).eq("id",id); panel(); };
-    window.viewRes    = async id => { const {data}=await sb.from("meetings").select("*").eq("id",id).single(); showResults(data,$("r_"+id)); };
+    window.viewRes    = async id => { const {data}=await sb.from("meetings").select("*").eq("id",id).single(); showResults(data,$("r_"+id),true); };
     window.delMeeting = async id => { if (confirm("Delete this meeting and all its votes?")) { await sb.from("meetings").delete().eq("id",id); panel(); } };
     window.editMeeting= id => { editingMeetingId=id; tab="new"; panel(); };
     window.cancelEdit = () => { editingMeetingId=null; tab="meetings"; panel(); };
@@ -409,19 +1346,18 @@
       newCatDisabled[k] = !newCatDisabled[k];
       const btn  = $("btn_toggle_"+k);
       const card = $("card_"+k);
-      // For best_of_big_three there are no inputs to disable — just toggle card opacity
-      const ta = $("c_"+k);
-      const enStyle  = "background:#1b7a43;border-color:#1b7a43;color:#fff;padding:3px 10px;font-size:0.75rem";
-      const disStyle = "background:transparent;border-color:var(--line);color:var(--mute);padding:3px 10px;font-size:0.75rem";
+      const ta   = $("c_"+k);
 
       if (newCatDisabled[k]) {
-        btn.textContent="⚪ DISABLED"; btn.className="sm sec"; btn.style.cssText=disStyle;
+        btn.innerHTML = `<span class="dot"></span>Disabled`;
+        btn.className = "sm toggle-pill off";
         if (ta) { ta.disabled=true; ta.placeholder="Category disabled for this meeting"; }
-        card.style.opacity="0.45";
+        card.classList.add("is-off");
       } else {
-        btn.textContent="🟢 ENABLED"; btn.className="sm"; btn.style.cssText=enStyle;
+        btn.innerHTML = `<span class="dot"></span>Enabled`;
+        btn.className = "sm toggle-pill on";
         if (ta) { ta.disabled=false; ta.placeholder="Type nominee names (one per line)"; }
-        card.style.opacity="1";
+        card.classList.remove("is-off");
       }
     };
 
@@ -438,4 +1374,5 @@
     route();
   </script>
 </body>
+
 </html>

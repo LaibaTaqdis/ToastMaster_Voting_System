@@ -76,11 +76,17 @@
 
     * { box-sizing: border-box; }
 
+    html {
+      overflow-x: clip;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      overflow-x: clip;
       background: var(--bg);
       background-image:
         radial-gradient(900px 380px at 50% -80px, rgba(0, 65, 101, 0.08), transparent 70%),
@@ -92,9 +98,13 @@
 
     .wrap {
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
       padding: 0 16px;
+    }
+
+    @media (min-width: 768px) {
+      .wrap { padding: 0 24px; }
     }
 
     /* ── Header ─────────────────────────────────────────────── */
@@ -225,17 +235,18 @@
     }
 
     #app {
-      padding: 22px 0 96px;
+      padding: 20px 0 112px;
     }
 
     h1 {
       font-family: "Playfair Display", Georgia, serif;
-      font-size: 1.65rem;
+      font-size: clamp(1.3rem, 4.2vw, 1.7rem);
       font-weight: 700;
       margin: 0 0 6px;
-      line-height: 1.2;
+      line-height: 1.22;
       color: var(--ink);
       letter-spacing: -0.2px;
+      overflow-wrap: break-word;
     }
 
     h2 {
@@ -358,6 +369,8 @@
 
     input[type=text], input[type=email], input[type=password], input[type=date], textarea {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 10px 12px;
       border: 1.5px solid var(--line);
       border-radius: 10px;
@@ -435,6 +448,7 @@
       color: #fff !important;
       border-color: rgba(255, 255, 255, 0.35);
       background: rgba(255, 255, 255, 0.08) !important;
+      white-space: nowrap;
     }
 
     header .sec:hover {
@@ -598,14 +612,8 @@
       gap: 0 14px;
     }
 
-    @media (max-width: 600px) {
-      .grid2 { grid-template-columns: 1fr; }
-      .pill { display: none; }
-      .mosque-mini { display: none; }
-      h1 { font-size: 1.4rem; }
-      .hero-body { padding: 18px 16px 14px; }
-      .brand-title { font-size: 0.92rem; }
-      .brand-tag { font-size: 0.58rem; letter-spacing: 1.2px; }
+    .grid2 > * {
+      min-width: 0;
     }
 
     /* ── Voting Category Cards ──────────────────────────────── */
@@ -618,6 +626,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       padding: 13px 18px;
       background: var(--card-alt);
       border-bottom: 1px solid var(--line);
@@ -634,6 +643,12 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
+    }
+
+    .cat-head > span {
+      flex: none;
+      white-space: nowrap;
     }
 
     .cat-body {
@@ -644,7 +659,8 @@
       display: flex;
       gap: 12px;
       align-items: center;
-      padding: 13px 14px;
+      min-height: 48px;
+      padding: 12px 14px;
       border: 1.5px solid var(--line);
       border-radius: 10px;
       margin: 8px 0;
@@ -652,6 +668,13 @@
       transition: border-color 0.15s, background 0.15s, transform 0.1s;
       font-weight: 500;
       background: var(--card);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    label.opt span {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     label.opt:hover {
@@ -680,18 +703,18 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-top: 2px solid var(--tm-gold);
-      padding: 12px 0;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
       z-index: 8;
       box-shadow: 0 -4px 20px rgba(0, 43, 69, 0.08);
     }
 
     @media (prefers-color-scheme: dark) {
       .sticky {
-        background: rgba(16, 30, 44, 0.92);
+        background: rgba(16, 30, 44, 0.94);
       }
     }
 
@@ -699,7 +722,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px 12px;
+      flex-wrap: wrap;
+    }
+
+    .sticky-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-left: auto;
+    }
+
+    .sticky #msg:empty {
+      display: none;
     }
 
     .vote-count {
@@ -726,8 +763,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 8px 12px;
       font-size: 0.95rem;
+    }
+
+    .row .l > span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .row .l b {
+      flex: none;
+      white-space: nowrap;
     }
 
     .tag {
@@ -820,6 +867,7 @@
       display: inline-flex;
       flex-direction: column;
       align-items: center;
+      max-width: 100%;
       padding: 18px 22px;
       background: #FFFFFF;
       color: #002B45;
@@ -828,6 +876,18 @@
       border-radius: 14px;
       margin: 12px 0;
       box-shadow: var(--shadow);
+    }
+
+    #qr img, #qr canvas {
+      max-width: 100%;
+      height: auto !important;
+      display: block;
+    }
+
+    .qr-url {
+      font-size: 0.84rem;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .qr-frame-title {
@@ -877,6 +937,85 @@
 
     footer.club-foot strong {
       color: var(--brand);
+    }
+
+    /* ── Responsive Breakpoints (Tablet & Mobile) ───────────── */
+    @media (max-width: 640px) {
+      .grid2 { grid-template-columns: 1fr; }
+      .pill { display: none; }
+      .mosque-mini { display: none; }
+      .brand-title {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        line-height: 1.18;
+      }
+      .card { padding: 16px; border-radius: 12px; }
+      .narrow { margin: 20px auto; }
+      .hero-body { padding: 18px 16px 14px; }
+      .hero-mosque { width: 92px; right: 10px; bottom: 38px; }
+      .cat-head { padding: 12px 14px; }
+      .cat-head h2 { font-size: 0.88rem; }
+      .cat-body { padding: 8px 14px 14px; }
+      .cat-config { padding: 12px; }
+      input[type=text], input[type=email], input[type=password], input[type=date], textarea {
+        font-size: 16px;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        overflow-x: visible;
+      }
+      .tabs button {
+        padding: 9px 10px;
+        font-size: 0.84rem;
+      }
+      .item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .acts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .acts button {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .hide-xs { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .wrap { padding: 0 12px; }
+      header.top .wrap { min-height: 58px; gap: 10px; }
+      .brand { gap: 9px; }
+      .brand-emblem { width: 36px; height: 36px; }
+      .brand-emblem svg { width: 20px; height: 20px; }
+      .brand-title { font-size: clamp(0.84rem, 3.6vw, 0.96rem); }
+      .brand-tag { font-size: 0.56rem; letter-spacing: 1px; }
+      header .sm { padding: 6px 11px; font-size: 0.8rem; }
+      .pillars-bar {
+        padding: 8px 10px;
+        font-size: 0.6rem;
+        letter-spacing: 1.2px;
+      }
+      .pillars-bar span { margin: 0 5px; }
+      .hero-meta { gap: 6px 10px; font-size: 0.84rem; }
+      .hero-sep { display: none; }
+      .hero-meta .meta-item { width: 100%; }
+      .sticky .wrap { gap: 8px; }
+      .sticky-actions { justify-content: flex-end; }
+      .qr-frame { padding: 14px 16px; }
+    }
+
+    @media (max-width: 360px) {
+      .acts { grid-template-columns: 1fr; }
+      .sticky-actions { width: 100%; margin-left: 0; }
+      .sticky-actions #submit { width: 100%; }
     }
   </style>
 </head>
@@ -972,7 +1111,7 @@
     if (!dev) { dev = crypto.randomUUID(); localStorage.setItem("dev", dev); }
 
     const voterUrl = () => location.origin + location.pathname;
-    const guestNav = () => nav.innerHTML = `<button class="sec sm" onclick="location.hash='#admin';admin()">Organizer Login</button>`;
+    const guestNav = () => nav.innerHTML = `<button class="sec sm" onclick="location.hash='#admin';admin()"><span class="hide-xs">Organizer </span>Login</button>`;
 
     /* ── Results ──────────────────────────────────────────── */
     async function showResults(m, el, isInline=false) {
@@ -986,7 +1125,7 @@
             <h1>${esc(m.title)}</h1>
             <div class="hero-meta">
               <span class="meta-item">${CAL_ICON} ${fmt(m.meeting_date)}</span>
-              <span>&middot;</span>
+              <span class="hero-sep">&middot;</span>
               <span>Islamabad Toastmasters Club</span>
             </div>
           </div>
@@ -1075,7 +1214,7 @@
           <h1>${esc(m.title)}</h1>
           <div class="hero-meta">
             <span class="meta-item">${CAL_ICON} ${fmt(m.meeting_date)}</span>
-            <span>&middot;</span>
+            <span class="hero-sep">&middot;</span>
             <span>Select one nominee per category (optional to skip)</span>
           </div>
         </div>
@@ -1093,7 +1232,7 @@
           + `</div></div>`;
       }
 
-      html += `<div class="sticky"><div class="wrap"><span class="vote-count" id="cnt"></span><div style="display:flex;align-items:center;gap:10px"><span id="msg" class="err"></span><button id="submit" class="btn-maroon">Submit Vote</button></div></div></div>`;
+      html += `<div class="sticky"><div class="wrap"><span class="vote-count" id="cnt"></span><div class="sticky-actions"><span id="msg" class="err"></span><button id="submit" class="btn-maroon">Submit Vote</button></div></div></div>`;
       app.innerHTML = html;
 
       const upd = () => {
@@ -1167,7 +1306,7 @@
 
     async function panel(email) {
       email = email||curEmail; curEmail = email;
-      nav.innerHTML = `<span class="pill">${esc(email)}<b>Admin</b></span><button class="sec sm" onclick="location.hash='';voter()">Vote View</button><button class="sec sm" id="out">Log out</button>`;
+      nav.innerHTML = `<span class="pill">${esc(email)}<b>Admin</b></span><button class="sec sm" onclick="location.hash='';voter()">Vote<span class="hide-xs"> View</span></button><button class="sec sm" id="out">Log out</button>`;
       $("out").onclick = async () => { await sb.auth.signOut(); location.hash=""; voter(); };
 
       const [{ data: ro }, { data: ms }, { data: allCs }] = await Promise.all([
@@ -1220,7 +1359,7 @@
               `<div style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:0.85rem;color:var(--mute);background:var(--card-alt)">${esc(name)}</div>`
             ).join("");
             return `<div class="card cat-config ${isEnabled?"":"is-off"}" id="card_${k}" style="grid-column:1/-1">`
-              + `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">`
+              + `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">`
               + `<label class="f" style="margin:0;font-size:0.9rem"><b>Best of Big Three</b></label>${toggleBtn}</div>`
               + `<p class="mute" style="font-size:0.82rem;margin:0 0 8px">Voters will choose one of these three fixed options:</p>`
               + `<div class="grid2" style="gap:6px">${opts}</div></div>`;
@@ -1229,7 +1368,7 @@
           // Regular category — textarea for nominee names
           const catText = catCs.map(c=>c.name).join("\n");
           return `<div class="card cat-config ${isEnabled?"":"is-off"}" id="card_${k}">`
-            + `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">`
+            + `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">`
             + `<label class="f" for="c_${k}" style="margin:0;font-size:0.9rem"><b>${esc(l)}</b></label>${toggleBtn}</div>`
             + `<textarea id="c_${k}" rows="3" placeholder="${isEnabled?"Type nominee names (one per line)":"Category disabled for this meeting"}" ${isEnabled?"":"disabled"}>${esc(catText)}</textarea></div>`;
         }).join("");
@@ -1249,7 +1388,7 @@
           </div>
           <div class="grid2">${catCards}</div>
           <p id="msg" class="err"></p>
-          <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
             <button id="save">${isEditing?"Update Meeting":"Save Meeting"}</button>
             ${isEditing?`<button type="button" class="sec" onclick="cancelEdit()">Cancel</button>`:""}
           </div>
@@ -1268,7 +1407,7 @@
     <div class="qr-frame-sub">Scan to Vote</div>
     <div id="qr"></div>
   </div>
-  <p class="mute" style="font-size:0.84rem">${esc(voterUrl())}</p>${/^(localhost|127\.)/.test(location.hostname)?'<div class="note">This link only works on your computer. Deploy the site first, then download the QR code you will print.</div>':""}<div><button id="dl">Download QR Code</button></div></div>`;
+  <p class="mute qr-url">${esc(voterUrl())}</p>${/^(localhost|127\.)/.test(location.hostname)?'<div class="note">This link only works on your computer. Deploy the site first, then download the QR code you will print.</div>':""}<div><button id="dl">Download QR Code</button></div></div>`;
 
       app.innerHTML = `<div class="tabs">${tabs.map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="go('${k}')">${l}</button>`).join("")}</div>` + b;
 
